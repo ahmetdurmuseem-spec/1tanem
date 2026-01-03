@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Sana Açılan Mektup 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Kalp Animasyonları */
+        .heart {
+            position: fixed;
+            font-size: 2rem;
+            animation: float 5s ease-in forwards;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            to {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Mektep Tasarımı */
+        .envelope {
+            width: 750px;
+            height: 550px;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            border: 3px solid #d4af37;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 375px solid transparent;
+            border-right: 375px solid transparent;
+            border-top: 275px solid #d4af37;
+            top: 0;
+            left: 0;
+            transition: all 0.6s ease;
+            transform-origin: top center;
+            z-index: 10;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            opacity: 0;
+        }
+
+        .envelope-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.8s ease 0.3s;
+        }
+
+        .envelope.open .envelope-content {
+            opacity: 1;
+        }
+
+        .photo {
+            width: 100%;
+            height: 340px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .message {
+            font-size: 14px;
+            color: #764ba2;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .counter {
+            font-size: 12px;
+            color: #d4af37;
+            margin-top: 10px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.6s;
+        }
+
+        .envelope.open .controls {
+            opacity: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #d4af37;
+            font-weight: bold;
+            text-align: center;
+            z-index: 5;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .envelope.open .title {
+            display: none;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #764ba2;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .envelope {
+                width: 300px;
+                height: 250px;
+            }
+
+            .envelope-flap {
+                border-left: 150px solid transparent;
+                border-right: 150px solid transparent;
+                border-top: 125px solid #d4af37;
+            }
+
+            .envelope-content {
+                padding: 20px;
+            }
+
+            .photo {
+                height: 120px;
+            }
+
+            .message {
+                font-size: 12px;
+            }
+
+            .title {
+                font-size: 20px;
+            }
+        }
+
+        .music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 2px solid #d4af37;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            z-index: 100;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 14px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        .envelope.open .instruction {
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <button class="music-toggle" id="musicToggle" title="Müziği Aç/Kapat">🔊</button>
+
+    <div class="envelope" id="envelope">
+        <div class="title">
+            💕<br>
+            Sana Açılan Mektup<br>
+            💕
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-content">
+            <img id="photo" class="photo" src="1.jpeg" alt="Fotoğraf">
+            <div class="message" id="message">Tıkla beni aç 💌</div>
+            <div class="counter" id="counter">1 / 10</div>
+        </div>
+        <div class="controls">
+            <button id="prevBtn" onclick="previousPage()">← Önceki</button>
+            <button id="nextBtn" onclick="nextPage()">Sonraki →</button>
+        </div>
+    </div>
+
+    <div class="instruction">
+        💌 Mektupa tıkla...
+    </div>
+
+    <audio id="music" loop>
+        <source src="Bu Böyle (Saygı1).mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const photoEl = document.getElementById('photo');
+        const messageEl = document.getElementById('message');
+        const counterEl = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const musicToggle = document.getElementById('musicToggle');
+        const music = document.getElementById('music');
+
+        let currentPage = 1;
+        let isOpen = false;
+
+        const messages = [
+            "Seninle geçen her an benim için bir mucize... Her gülüşün beni yeniden hayata getirir 💕",
+            "Gözlerinde kaybolmak istiyorum. Senin bakışında tüm evrenin sonsuzluğunu görüyorum 🌙",
+            "Senin gülüşün benim en güzel müzik. Her sesi kalp atışlarımla ritim tutmuyor 🎵",
+            "İçimde seni barındırdığım her saniye cennette yaşadığım gibi hissettiriyor ✨",
+            "Seninle beraber olmak benim en büyük mutluluğum. Sana karşı hissettiğim aşk kelimelerle anlatılamaz 💫",
+            "Seni sevmek benim için nefes almak kadar doğal, yokluğunda soluk alamıyorum 💗",
+            "Her anımızı camsız kapalı bir kavanoza koymak istiyorum, sonsuza dek birlikte kalabilmek için 🌹",
+            "Sen benim hayatımın en güzel şarkısı. Seninle her melodisi aşk olan bir hayat yaşıyorum 🎶",
+            "Seninle her an cennetteyim, seninle her yer bahçe bana... Seni sevmek benim en güzel varoluşum 👼",
+            "Seni seviyorum, tüm kalbimle, tüm varlığımla... Seninle gelecek birlikte yaşamak istiyorum 💕"
+        ];
+
+        // Mektebe tıklandığında aç/kapat
+        envelope.addEventListener('click', function(e) {
+            if (!isOpen) {
+                isOpen = true;
+                envelope.classList.add('open');
+                createHearts();
+                music.play().catch(() => {});
+            } else if (e.target.closest('.envelope-content') || 
+                       (e.clientX >= envelope.getBoundingClientRect().left + 50 && 
+                        e.clientX <= envelope.getBoundingClientRect().right - 50 &&
+                        e.clientY >= envelope.getBoundingClientRect().top + 50 && 
+                        e.clientY <= envelope.getBoundingClientRect().bottom - 50)) {
+                nextPage();
+            }
+        });
+
+        // Kalp animasyonları
+        function createHearts() {
+            const hearts = ['❤️', '💕', '💖', '💗', '💝'];
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        // Sayfa değiştir
+        function nextPage() {
+            if (currentPage < 10) {
+                currentPage++;
+                updatePage();
+                createHearts();
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePage();
+            }
+        }
+
+        function updatePage() {
+            photoEl.src = currentPage + '.jpeg';
+            messageEl.textContent = messages[currentPage - 1];
+            counterEl.textContent = currentPage + ' / 10';
+            
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === 10;
+        }
+
+        // Müzik kontrolü
+        musicToggle.addEventListener('click', function() {
+            if (music.paused) {
+                music.play();
+                musicToggle.textContent = '🔊';
+            } else {
+                music.pause();
+                musicToggle.textContent = '🔇';
+            }
+        });
+
+        // Başlangış durumu
+        updatePage();
+    </script>
+</body>
+</html>
